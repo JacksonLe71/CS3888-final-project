@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{array}
+\usepackage{tabularx}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{0.2in}
+{\LARGE\bfseries Automated Vertical Basketball Highlight System\par}
+\vspace{0.25in}
+{\Large Software Requirement Specification\par}
+\vspace{0.25in}
+{\large Team: Group 3\\ Version 4.0 -- Snapshot 4 (Final Revision)\\ December 18, 2026\par}
+\vspace{0.3in}
+{\large\textbf{Group Members}\par}
+\vspace{0.2in}
+{\large Charles Cobiao\\ Jackson Le\\ James Manlapaz\\ Isac Ramirez\\ Kevin Son Chanax\\ Connor Wilson\par}
+\end{titlepage}
+\tableofcontents
+\par\medskip
+\section{Version Description}
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|l|}\hline
+Version & Description & Date \\ \hline
+1.0 & Initial software requirements for Snapshot 1 (baseline architecture and core intake) & 12/08/2026 \\ \hline
+2.0 & Snapshot 2 update: upload validation, error reporting, and job creation & 12/18/2026 \\ \hline
+3.0 & Snapshot 3 update: highlight detection, 9:16 reframing, status tracking, and clip retrieval & 12/18/2026 \\ \hline
+4.0 & Snapshot 4 update: final polish, retention/deletion controls, and future work scope & 12/18/2026 \\ \hline
+\end{tabularx}
+
+\section{Introduction}
+\subsection{Purpose}
+This document specifies the evolving software requirements for the Automated Vertical Basketball Highlight System across Snapshots 1 through 4.
+\subsection{Intended Audience}
+Group 3 members, the instructor, QA/TestRail reviewers, and future developers or maintainers.
+\subsection{Software Overview}
+The system helps basketball players, coaches, and content creators save time by automatically identifying candidate plays in game footage and generating vertical (9:16) highlight clips for preview and download.
+
+\section{Snapshot Requirement Evolution}
+\begin{itemize}
+\item \textbf{Snapshot 1 (Start / Baseline):} Core intake concept, job/clip lifecycle definitions, and initial security/privacy framing.
+\item \textbf{Snapshot 2 (Checkpoint 1 -- Game Upload):} Enforce pre-processing file validation (including rejecting unsupported formats), surface clear upload errors, and record initial video/job metadata.
+\item \textbf{Snapshot 3 (Checkpoint 2/3 -- Highlight Generation):} Specify highlight detection requirements, 9:16 aspect-ratio extraction, asynchronous job status reporting, and clip preview/download support.
+\item \textbf{Snapshot 4 (Due Date / Final):} Finalize failure-handling guarantees, authorized footage/clip removal, retention policy alignment, and document future work outside the initial release.
+\end{itemize}
+
+\section{Functional Requirements}
+\begin{enumerate}
+\item[FR-1.] The system shall allow users to submit a supported basketball video (Snapshot 1; expanded in Snapshot 2).
+\item[FR-2.] The system shall validate the submitted file before processing and reject unsupported formats or corrupted uploads (Snapshot 2).
+\item[FR-3.] The system shall identify candidate highlight moments automatically and record clip time boundaries (Snapshot 3).
+\item[FR-4.] The system shall extract selected segments and produce clips in a 9:16 aspect ratio (Snapshot 3).
+\item[FR-5.] The system shall display processing status and report failures without marking incomplete jobs as complete (Snapshot 2--3).
+\item[FR-6.] The system shall allow users to preview and download completed clips (Snapshot 3).
+\item[FR-7.] The system shall notify the user when no suitable highlights are found (Snapshot 3).
+\item[FR-8.] The system shall allow authorized users to request removal of their uploaded footage and generated clips (Snapshot 1; enforced in Snapshot 4).
+\item[FR-9.] The system shall support manual review or adjustment of highlight boundaries as a planned future enhancement (Snapshot 4 / Future Work).
+\end{enumerate}
+
+\section{Nonfunctional Requirements}
+\begin{itemize}
+\item \textbf{Usability:} Users shall be able to upload footage and retrieve clips without prior video-editing expertise.
+\item \textbf{Security:} The system shall restrict access to stored footage, metadata, and generated clips to authorized owners and required services.
+\item \textbf{Reliability:} Failed uploads or processing jobs shall return explicit error states rather than silent or partial success.
+\item \textbf{Performance:} Background video analysis and rendering shall not block users from checking job status; target SLAs and container resource limits remain finalized alongside deployment specs.
+\item \textbf{Maintainability \& Portability:} Services and dependencies shall be documented for reproducible containerized execution.
+\end{itemize}
+
+\section{External Interface Requirements}
+\subsection{User Interface}
+\begin{itemize}
+\item \textbf{Upload View (Snapshot 2):} File picker, format/size guidance, upload trigger, and immediate validation feedback.
+\item \textbf{Status View (Snapshot 2--3):} Asynchronous job progress indicator, queue/failure messages, and retry guidance.
+\item \textbf{Results View (Snapshot 3--4):} List of generated 9:16 clips with preview, download, and deletion controls.
+\end{itemize}
+\subsection{Software Interfaces}
+The web client interacts with an application server and job queue that coordinate with a media-processing service (planned around FFmpeg/OpenCV workflows) and object/metadata storage. Direct social media publishing APIs remain out of scope for Snapshot 4.
+
+\section{Legal and Ethical Considerations}
+\subsection{Data Storage and Privacy}
+Access to raw footage, job records, and output clips shall be scoped to authorized users and necessary backend services. Data minimization and retention/expiration rules must be enforced prior to production release, including cascading deletion when a user removes a project.
+\subsection{Legal and Ethical Issues}
+Users are responsible for obtaining rights and consent to process game footage, particularly when minors appear on court. Automated highlight detection can misclassify plays or miss context, so human review is required before sharing clips publicly.
+
+\section{Future Work (Snapshot 4)}
+\begin{itemize}
+\item Fine-tuned basketball action/scoring detection models and confidence thresholds.
+\item User-editable start/end timestamps, captions, and automated vertical reframing overrides.
+\item Role-based team sharing, audit logs, and automated retention/purge scheduling.
+\end{itemize}
+
+\section{Glossary}
+\begin{tabular}{|l|l|}\hline
+Acronym & Meaning \\ \hline
+UI & User Interface \\ \hline
+API & Application Programming Interface \\ \hline
+SRS & Software Requirement Specification \\ \hline
+SDD & Software Design Document \\ \hline
+FR & Functional Requirement \\ \hline
+SLA & Service Level Agreement \\ \hline
+\end{tabular}
+\end{document}
