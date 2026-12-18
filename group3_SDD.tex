@@ -1,0 +1,123 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{0.2in}
+{\LARGE\bfseries Automated Vertical Basketball Highlight System\par}
+\vspace{0.25in}
+{\Large Software Design Document\par}
+\vspace{0.25in}
+{\large Team: Group 3\\ Version 1.3 -- Snapshot 4\\ December 18, 2026\par}
+\vspace{0.3in}
+{\large\textbf{Group Members}\par}
+\vspace{0.2in}
+{\large Charles Cobiao\\ Jackson Le\\ James Manlapaz\\ Isac Ramirez\\ Kevin Son Chanax\\ Connor Wilson\par}
+\end{titlepage}
+\tableofcontents
+\par\medskip
+\section{Version Description}
+\begin{tabularx}{\textwidth}{|l|X|l|}\hline
+Version & Description & Date \\ \hline
+1.0 & Initial requirements and design for Snapshot 1 & 12/08/2026 \\ \hline
+1.1 & Upload validation, job status, and workflow design & Not recorded \\ \hline
+1.2 & Highlight detection, vertical clips, and results design & Not recorded \\ \hline
+1.3 & Final review, access, removal, and future work & 12/18/2026 \\ \hline
+\end{tabularx}
+\section{Introduction}
+\subsection{Purpose}
+This document explains how we plan to build our basketball highlight system.
+\subsection{Intended Audience}
+Our group, instructor, testers, and future developers.
+\subsection{System Overview}
+Our software takes basketball footage and automatically finds possible highlights. It creates vertical clips for players, coaches, and content creators to preview and download.
+\section{System Architecture}
+\subsection{Workflow}
+The diagram shows how users connect to the web interface, where their footage goes, and which components access it.
+\begin{center}
+\includegraphics[width=0.95\linewidth]{workflow.png}\\
+\small Figure 1: High-level system workflow (Mermaid).
+\end{center}
+\subsection{System Components}
+\begin{itemize}\item Client side: upload videos, check status, and view results.\item Server side: validate files and manage processing jobs.\item Video processor: detect, cut, and resize highlights.\item Database: keep video metadata and job status.\item Video storage: keep original footage and generated clips.\end{itemize} Frameworks and detection methods are still undecided.
+\subsection{Data Flow and Access}
+The browser sends footage to the server, which stores it and creates a job. The processor saves the clips, and the server returns the status and results. Access is limited to the submitting user and necessary services.
+
+The backend accesses the database and video storage. The processor only needs access to footage and generated clips. Users access their own files through the web interface, not directly through storage.
+\subsection{Upload Validation}
+The backend checks the video format and file size before creating a job. Unsupported or oversized files are rejected. Exact formats and limits still need confirmation.
+\subsection{Processing Status}
+\begin{tabularx}{\linewidth}{|l|X|}\hline
+Status & Description \\ \hline
+Waiting & Job is waiting to be processed. \\ \hline
+Processing & Footage is being processed. \\ \hline
+Complete & Processing has finished. \\ \hline
+Failed & Processing could not finish. \\ \hline
+\end{tabularx}
+
+\subsection{Video Processing Design}
+The processor finds possible highlights, records their start and end times, and cuts them into 9:16 clips while keeping the main action visible. OpenCV and FFmpeg are possible tools. The detection method is still undecided. Users can preview and download each clip. If no suitable highlights are found, the system displays a message instead.
+\subsection{Error Handling}
+Invalid uploads and failed processing jobs should display clear error messages. Incomplete clips should not be marked as successful. A failed job should show its failed status on the processing page.
+\section{User Interface}
+\subsection{Using the System}
+Users upload a video, wait for processing, then preview and download their highlights.
+\subsection{Screen Layout}
+\begin{itemize}
+\item Upload page: file selection, upload instructions, and a button to begin processing.
+\item Processing page: waiting, processing, complete, or failed status.
+\item Results page: a list of generated clips with a preview and download option for each clip.
+\end{itemize}
+\subsection{Database Design}
+We plan to use three tables for video metadata. Video files are stored separately. The database engine is still undecided.
+\begin{center}
+\begin{tabular}{|l|p{4in}|}\hline
+Entity & Fields \\ \hline
+Video & video\_id (PK), filename, storage\_path, upload\_date, owner\_id \\ \hline
+Job & job\_id (PK), video\_id (FK), status, created\_at \\ \hline
+Highlight & highlight\_id (PK), job\_id (FK), start\_time, end\_time, output\_path \\ \hline
+\end{tabular}
+\end{center}
+One video can have multiple jobs, and each job can produce multiple highlights. Start and end times locate the original play, while the output path locates the finished clip.
+\section{Access and Data Removal}
+Users should only be able to view or download their own footage and clips. They can request removal through the system. The backend checks ownership before removing the original footage, generated clips, and related records. The exact account and retention policies still need confirmation.
+\section{Testing and Final Review}
+We plan to use TestRail to organize the following test cases:
+\begin{itemize}
+\item Valid uploads, unsupported formats, and oversized files.
+\item Job status changes and processing failures.
+\item Videos with and without highlights, clip previews, and downloads.
+\item Access to another user's footage and requests to remove files.
+\end{itemize}
+Our final review will check that the SRS, SDD, workflow, and test cases agree, especially when processing fails. Jira is used for planning and tracking group tasks. Test results are not yet documented here.
+\section{Future Work}
+We would like to improve the vertical crop so it follows the play better and support more camera angles.
+\section{Glossary}
+\begin{tabular}{|l|l|}\hline
+Acronym & Meaning \\ \hline
+UX & User Experience \\ \hline
+UI & User Interface \\ \hline
+API & Application Programming Interface \\ \hline
+DB & Database \\ \hline
+PK & Primary Key \\ \hline
+FK & Foreign Key \\ \hline
+SDD & Software Design Document \\ \hline
+\end{tabular}
+\section{References}
+Suggested resources for project development and documentation:
+\begin{itemize}
+\item OpenCV: \url{https://docs.opencv.org/}
+\item FFmpeg: \url{https://ffmpeg.org/documentation.html}
+\item Ultralytics YOLO: \url{https://docs.ultralytics.com/}
+\item Docker: \url{https://docs.docker.com/}
+\item GitHub: \url{https://docs.github.com/en}
+\item Jira: \url{https://www.atlassian.com/software/jira}
+\item Overleaf: \url{https://www.overleaf.com/learn}
+\item Mermaid: \url{https://mermaid.js.org/syntax/flowchart.html}
+\item TestRail: \url{https://support.testrail.com/}
+\end{itemize}
+\end{document}
