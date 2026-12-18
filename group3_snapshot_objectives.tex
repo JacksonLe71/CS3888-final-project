@@ -1,0 +1,25 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Automated Vertical Basketball Highlight System}\\[0.4em]
+{\large Snapshot Objectives}\\[0.2em]
+Group 3 \quad $\vert$ \quad Proposed timeline of six months
+\end{center}
+
+\section*{Snapshot 1. Project Start}
+We started with a simple idea. A coach or player could upload game footage and get vertical highlights without editing the whole game by hand. Our Lab 12 SRS and SDD outline the requirements, the main screens, and how footage goes from an upload to a finished clip. The first two months cover the basics. We'll use Jira to assign the first month's work on the stack, upload rules, screens, storage, and job status.
+
+\section*{Snapshot 2. Video Upload and Processing Status}
+Snapshot 1 gave us the overall flow. Now we'll decide which video formats and sizes to accept. The app will check each file before starting a job. Users can see if their job is waiting, processing, complete, or failed. We'll update the requirements, design, and workflow. Our TestRail cases will cover valid uploads, rejected files, and processing failures.
+
+\section*{Snapshot 3. Highlight Detection and Vertical Clips}
+Once we have the upload flow planned, we'll focus on the highlights. The app will look for possible highlights and turn the selected plays into 9:16 clips. The user can preview and download each clip. If the app finds no suitable highlights, it will tell the user. We'll update the docs and workflow to show how the clips are made and returned. TestRail will cover videos with and without highlights.
+
+\section*{Snapshot 4. Final Review and Future Work}
+We'll review the whole flow from upload to download. We'll explain who can access footage and clips and how users can request their removal. We'll review our earlier TestRail cases and add cases for access and removal. We'll also check that our docs agree on what happens if a job fails. Later, we'd like the vertical crop to follow the play better. We'd also like to support more camera angles.
+
+\end{document}
