@@ -1,0 +1,173 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+\title{Automated Vertical Basketball Highlight System\\[0.4em]
+\large Design Specification}
+\author{Group 3\\Charles Cobiao, Jackson Le, James Manlapaz\\
+Isac Ramirez, Kevin Son Chanax, Connor Wilson}
+\date{December 18, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Purpose and Scope}
+
+The proposed web application helps basketball players, coaches, and content
+creators turn prerecorded basketball footage into vertical highlights. A user
+uploads a game video, checks its processing status, then previews and downloads
+the generated clips. This specification describes the planned design and
+container dependencies for Snapshot 4.
+
+\section{Page Design}
+
+\subsection{Sign-In and Access}
+
+A proposed sign-in page establishes a user session before uploads or access to
+existing jobs. The server associates each upload with an owner and checks
+ownership on every status, preview, download, and removal request. Account
+provisioning and retention periods will be decided during implementation.
+
+\subsection{Upload Page}
+
+The page contains a file picker, format and size guidance, an upload button,
+and an area for validation messages. The server checks the configured file size
+and media type and probes the media for a readable video stream. It rejects
+unsupported, oversized, or unreadable files before creating a processing job.
+For an accepted upload, it stores the source file, records the video and job,
+and opens the status page. Exact accepted formats and size limits are open
+decisions.
+
+\subsection{Processing Status Page}
+
+The page periodically requests the job's current status. Waiting means the job
+is queued. Processing means the worker has started analysis or rendering.
+Complete means processing finished and any output is ready. Failed means the
+job could not finish and the page displays a short error and retry guidance.
+The status endpoint returns the stored job state without waiting for media
+processing.
+
+\subsection{Results Page}
+
+Each generated clip appears with a browser preview and a download control.
+When processing succeeds without finding suitable highlights, the page displays
+a message explaining that no clips were found. A removal control asks the user
+to confirm before removing the uploaded footage, associated clips, and related
+records. The backend checks ownership and coordinates removal with active jobs
+so a worker cannot republish deleted results.
+
+\section{System Components}
+
+\subsection{Web Application and Job Queue}
+
+FastAPI serves the HTML pages, accepts multipart uploads, and handles status,
+preview, download, and removal requests. Jinja renders the pages. Plain CSS and
+browser JavaScript handle layout, status polling, and interaction. The web
+service records accepted uploads and job metadata in PostgreSQL and passes the
+job ID to a Celery queue backed by Redis. PostgreSQL holds the job state shown
+to the user. A dispatch error is surfaced as a failure.
+
+\subsection{Media Worker}
+
+The worker reads the source video and uses OpenCV for frame analysis. The
+proposed detector identifies and tracks players and the basketball to find
+candidate plays and estimate where the action is in each frame. The specific
+detector, model weights, and selection thresholds remain open. Each candidate
+has start and end timestamps. The worker uses the tracked action to plan a
+smoothed 9:16 crop and uses FFmpeg to trim, reframe, and encode the clip as
+MP4 for preview and download. FFprobe inspects input media. The worker records
+completion only after output files and their metadata are ready. On failure it
+cleans up temporary outputs and records a failed status.
+
+\subsection{Metadata, Storage, and Access}
+
+PostgreSQL stores the following core records. A video can have multiple jobs,
+and a job can produce multiple highlights.
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Record & Planned fields \\
+\midrule
+Video & ID, owner ID, original filename, storage path, upload date \\
+Job & ID, video ID, status, creation date, failure message when applicable \\
+Highlight & ID, job ID, start time, end time, output path \\
+\bottomrule
+\end{tabularx}
+
+A shared Docker volume holds original videos and generated clips in separate
+directories. The web service and media worker access that volume. The worker
+also reads and updates processing metadata. Users retrieve media through
+ownership-checked web endpoints. The database and queue communicate over the
+Compose network, and the browser connects through the web service.
+
+\section{Container Design and Dependencies}
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Service & Expected image and responsibilities \\
+\midrule
+Web & \texttt{basketball-highlights-app:planned}, a future project
+image based on \texttt{python:3.12-slim}. Serves the pages and uploads. \\
+Worker & The same future project image with a Celery worker command.
+Processes videos and writes clips and job updates. \\
+Database & \texttt{postgres:16}. Persists metadata in a named volume. \\
+Queue & \texttt{redis:7-alpine}. Brokers Celery jobs and persists queue
+data in a named volume. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Packages for the Proposed Application Image}
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Purpose & Packages \\
+\midrule
+HTTP and templates & \texttt{fastapi}, \texttt{uvicorn}, \texttt{jinja2},
+\texttt{python-multipart} for file uploads \\
+Signed sessions & \texttt{itsdangerous} for signed session cookies \\
+Database & \texttt{SQLAlchemy} and \texttt{psycopg[binary]} for PostgreSQL
+access, plus \texttt{alembic} for schema migrations \\
+Job dispatch & \texttt{celery[redis]} for Celery and its Redis transport \\
+Frame analysis & \texttt{opencv-python-headless} and \texttt{numpy} \\
+Media binaries & The system package \texttt{ffmpeg}, which also provides
+\texttt{ffprobe} \\
+\bottomrule
+\end{tabularx}
+
+The future application image will include the application source, frontend
+templates and static assets, migration files, and a pinned dependency manifest
+covering direct and transitive packages. Detector-specific libraries and model
+files will be added once the team selects a detector. GitHub holds the project
+files, Jira tracks work, TestRail records testing, and LaTeX builds this
+document. These tools are used outside the application containers.
+
+\subsection{Compose Configuration}
+
+The accompanying \texttt{docker-compose.yml} records the four services, expected
+images, commands, volumes, and configuration variables. The web service uses
+host port 8000. The shared media directory is \texttt{/data/media}. PostgreSQL
+and Redis have readiness checks. Deployment will require building the planned
+application image, supplying database and session secrets, and initializing the
+schema before serving application traffic.
+
+\section{Snapshot Revisions}
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Snapshot & Design changes \\
+\midrule
+1 & Define the intake flow, core architecture, and video and job lifecycle. \\
+2 & Specify upload validation, job creation, status display, and upload errors. \\
+3 & Add candidate highlight detection, vertical reframing, preview, download,
+and the empty results state. \\
+4 & Describe final access and removal behavior, failure handling, and the
+proposed container services and dependencies. \\
+\bottomrule
+\end{tabularx}
+
+Future work includes more precise action detection, smoother crop tracking for
+additional camera angles, and user-adjustable clip boundaries.
+
+\end{document}

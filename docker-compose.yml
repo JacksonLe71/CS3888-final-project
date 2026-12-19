@@ -1,0 +1,65 @@
+# Planning specification for Group 3's basketball highlight system.
+# The project image, Python modules, and migration files are future artifacts.
+name: basketball-highlights
+
+x-app: &app
+  image: basketball-highlights-app:planned
+  environment: &app-env
+    POSTGRES_HOST: database
+    POSTGRES_PORT: "5432"
+    POSTGRES_DB: highlights
+    POSTGRES_USER: highlights
+    POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-}"
+    CELERY_BROKER_URL: redis://queue:6379/0
+    MEDIA_ROOT: /data/media
+  volumes:
+    - media-data:/data/media
+  depends_on:
+    database:
+      condition: service_healthy
+    queue:
+      condition: service_healthy
+
+services:
+  web:
+    <<: *app
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *app-env
+      SESSION_SECRET: "${SESSION_SECRET:-}"
+    ports:
+      - "8000:8000"
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "app.tasks:celery_app", "worker", "--loglevel=INFO"]
+
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: highlights
+      POSTGRES_USER: highlights
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-}"
+    volumes:
+      - database-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "highlights", "-d", "highlights"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  queue:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - queue-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  media-data:
+  database-data:
+  queue-data:
