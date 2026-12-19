@@ -23,3 +23,8 @@ The goal is to produce a vertical 9:16 video from the original horizontal footag
 
 Jira link to showcase our sprints: https://cs3338-group-03.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog
 
+You can view the docker-compose.yml file using docker in your terminal
+
+Files like .pdf and .png can be easily opened and view
+
+To view .tex files, you can compile the files using Overleaf
