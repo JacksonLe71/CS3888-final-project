@@ -28,3 +28,16 @@ You can view the docker-compose.yml file using docker in your terminal
 Files like .pdf and .png can be easily opened and view
 
 To view .tex files, you can compile the files using Overleaf
+
+## Contributors
+
+Charles Cobiao
+Jackson Le
+James Manlapaz
+Isac Ramirez
+Kevin Son Chanax
+Connor Wilson
+
+## Repository
+
+https://github.com/JacksonLe71/CS3888-final-project
