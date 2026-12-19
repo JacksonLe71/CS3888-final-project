@@ -41,3 +41,9 @@ Connor Wilson
 ## Repository
 
 https://github.com/JacksonLe71/CS3888-final-project
+
+## Final Project Presentation Video + Slideshow
+
+https://youtu.be/RFZTGehl8v8
+
+https://docs.google.com/presentation/d/1VEu5wMUwbUDoahOAX5jXDCTOR4t23wJhbOPjLj0Obv4/edit?slide=id.p#slide=id.p
